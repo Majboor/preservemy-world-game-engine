@@ -11,6 +11,8 @@ import { GameAudio } from "./components/GameAudio";
 import { GameMenuOverlay } from "./components/GameMenuOverlay";
 import { GameHUD } from "./components/GameHUD";
 import { GaussianScene } from "./components/GaussianScene";
+import { GhostJet } from "./components/GhostJet";
+import { GhostReplayHUD } from "./components/GhostReplayHUD";
 import { GuidedIntro } from "./components/GuidedIntro";
 import { LandscapeGuard } from "./components/LandscapeGuard";
 import { MapMarkers } from "./components/MapMarkers";
@@ -26,6 +28,7 @@ import { TargetGuide } from "./components/TargetGuide";
 import { WorldEntryPoints } from "./components/WorldEntryPoints";
 import { DEFAULT_THROTTLE_SPEED, clampThrottleSpeed } from "./lib/flightTuning";
 import { runCreativeScripts } from "./lib/creativeRuntime";
+import { GhostRecorder, clearGhost, loadGhost, saveGhost, type GhostRecording } from "./lib/ghostReplay";
 import { applyGameConfig, alignSceneBundle, generateCollectibles, loadSceneBundle } from "./lib/sceneData";
 import { canUseWebGL } from "./lib/webgl";
 import {
@@ -476,6 +479,11 @@ function SceneContent({
   creativeProps,
   activeGaussian,
   remotePlayers,
+  ghostRecording,
+  ghostEnabled,
+  ghostActive,
+  runId,
+  onGhostDelta,
   onSnapshot,
   onSplatReady,
   onSplatError,
@@ -513,6 +521,11 @@ function SceneContent({
   creativeProps: NonNullable<GameConfig["creativeProps"]>;
   activeGaussian: GaussianLayer;
   remotePlayers: RemotePlayerSnapshot[];
+  ghostRecording?: GhostRecording;
+  ghostEnabled: boolean;
+  ghostActive: boolean;
+  runId: number;
+  onGhostDelta: (delta: number | null) => void;
   onSnapshot: (snapshot: PlayerSnapshot) => void;
   onSplatReady: () => void;
   onSplatError: (error: unknown) => void;
@@ -578,6 +591,15 @@ function SceneContent({
       />
       <WorldEntryPoints entries={entryPoints} playerRef={playerRef} mode={mode} onEnter={onEnterEntry} />
       <RemotePlayers players={remotePlayers} />
+      {ghostRecording && ghostEnabled && (mode === "playing" || mode === "paused") && (
+        <GhostJet
+          recording={ghostRecording}
+          active={ghostActive}
+          runId={runId}
+          playerRef={playerRef}
+          onDelta={onGhostDelta}
+        />
+      )}
     </>
   );
 }
@@ -640,6 +662,10 @@ export default function App() {
   const [checkpoint, setCheckpoint] = useState<PlayerSnapshot>();
   const [mapMarkers, setMapMarkers] = useState<MapMarker[]>([]);
   const [bestSeconds, setBestSeconds] = useState<number>();
+  const [ghostRecording, setGhostRecording] = useState<GhostRecording>();
+  const [ghostEnabled, setGhostEnabled] = useState(true);
+  const [ghostDelta, setGhostDelta] = useState<number | null>(null);
+  const [runId, setRunId] = useState(0);
   const [runResult, setRunResult] = useState<RunResult>();
   const [completedRunSignature, setCompletedRunSignature] = useState<string>();
   const [selectedTargetId, setSelectedTargetId] = useState<string>();
@@ -662,6 +688,7 @@ export default function App() {
   const videoChunksRef = useRef<Blob[]>([]);
   const routeVideoTimerRef = useRef<number>();
   const recordedTrajectoryRef = useRef<GameConfig["trajectory"]>([]);
+  const ghostRecorderRef = useRef(new GhostRecorder());
   const lastRecordedRef = useRef<PlayerSnapshot | null>(null);
   const lastEntryRef = useRef<{ id: string; time: number }>();
   const alignmentResumeModeRef = useRef<GameMode>("home");
@@ -849,6 +876,7 @@ export default function App() {
   useEffect(() => {
     if (!currentBestRunKey) {
       setBestSeconds(undefined);
+      setGhostRecording(undefined);
       return;
     }
     try {
@@ -856,6 +884,7 @@ export default function App() {
     } catch {
       setBestSeconds(undefined);
     }
+    setGhostRecording(loadGhost(currentBestRunKey));
   }, [currentBestRunKey]);
 
   useEffect(() => {
@@ -867,6 +896,12 @@ export default function App() {
   useEffect(() => {
     playerSnapshotRef.current = player;
   }, [player]);
+
+  // Capture the pilot's poses during a run so a best run can be replayed as a ghost.
+  useEffect(() => {
+    if (mode !== "playing") return;
+    ghostRecorderRef.current.push(player);
+  }, [mode, player]);
 
   useEffect(() => {
     combatHealthRef.current = combatHealth;
@@ -887,6 +922,7 @@ export default function App() {
     setRunResult(undefined);
     setCompletedRunSignature(undefined);
     setElapsed(0);
+    setGhostDelta(null);
   }, [currentBestRunKey]);
 
   useEffect(() => {
@@ -1095,6 +1131,19 @@ export default function App() {
       } catch {
         // The result is still shown even if private browsing blocks storage.
       }
+      // Persist this run's pose track as the ghost to race against next time.
+      const frames = ghostRecorderRef.current.frames;
+      if (frames.length >= 2) {
+        const recording: GhostRecording = {
+          key: currentBestRunKey,
+          seconds: elapsed,
+          collected: collectibles.length,
+          recordedAt: new Date().toISOString(),
+          frames: frames.map((frame) => ({ ...frame })),
+        };
+        saveGhost(recording);
+        setGhostRecording(recording);
+      }
     }
     flash(isBest ? "Run complete; new best" : "Run complete");
   }, [bestSeconds, collectedIds.size, collectionSplits, collectibles.length, completedRunSignature, currentBestRunKey, elapsed, flash]);
@@ -1278,6 +1327,29 @@ export default function App() {
       .catch(() => flash("Could not copy admin config"));
   }, [flash, sceneAlignment]);
 
+  // Reset the ghost recorder and playback clock at the start of a fresh run.
+  const beginGhostRun = useCallback(() => {
+    ghostRecorderRef.current.reset();
+    setGhostDelta(null);
+    setRunId((value) => value + 1);
+  }, []);
+
+  const toggleGhost = useCallback(() => {
+    setGhostEnabled((value) => {
+      const next = !value;
+      flash(next ? "Ghost racing on" : "Ghost racing off");
+      return next;
+    });
+  }, [flash]);
+
+  const clearGhostRun = useCallback(() => {
+    if (!currentBestRunKey) return;
+    clearGhost(currentBestRunKey);
+    setGhostRecording(undefined);
+    setGhostDelta(null);
+    flash("Ghost cleared");
+  }, [currentBestRunKey, flash]);
+
   const takeControl = useCallback(() => {
     if (!ready) return;
     if (!alignmentDone || alignmentPanelOpen) {
@@ -1287,9 +1359,10 @@ export default function App() {
     completeIntro();
     setConfigOpen(false);
     setBuilderOpen(false);
+    beginGhostRun();
     setMode("playing");
     flash("Control handed over");
-  }, [alignmentDone, alignmentPanelOpen, bundle?.hasAdminAlignment, completeIntro, flash, ready]);
+  }, [alignmentDone, alignmentPanelOpen, beginGhostRun, bundle?.hasAdminAlignment, completeIntro, flash, ready]);
 
   const watchRoute = useCallback(() => {
     if (!ready) return;
@@ -1317,9 +1390,10 @@ export default function App() {
     completeIntro();
     setConfigOpen(false);
     setBuilderOpen(false);
+    beginGhostRun();
     setMode("playing");
     flash("Story test started");
-  }, [alignmentDone, alignmentPanelOpen, bundle?.gameConfig?.story?.steps, bundle?.hasAdminAlignment, completeIntro, flash, ready]);
+  }, [alignmentDone, alignmentPanelOpen, beginGhostRun, bundle?.gameConfig?.story?.steps, bundle?.hasAdminAlignment, completeIntro, flash, ready]);
 
   const togglePause = useCallback(() => {
     setMode((current) => {
@@ -1654,11 +1728,14 @@ export default function App() {
       } else if (event.code === "KeyE") {
         event.preventDefault();
         interactWithNearestProp();
+      } else if (event.code === "KeyG") {
+        event.preventDefault();
+        toggleGhost();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [alignmentPanelOpen, builderOpen, configOpen, cycleTarget, fireCombatShot, interactWithNearestProp, mapExpanded, mode, resetRun, returnToCheckpoint, runResult, saveCheckpoint, takeControl]);
+  }, [alignmentPanelOpen, builderOpen, configOpen, cycleTarget, fireCombatShot, interactWithNearestProp, mapExpanded, mode, resetRun, returnToCheckpoint, runResult, saveCheckpoint, takeControl, toggleGhost]);
 
   const currentAuthorConfig = useCallback((): GameConfig => stampConfig(adminDraft ?? bundle?.gameConfig ?? {}), [adminDraft, bundle?.gameConfig]);
 
@@ -2124,6 +2201,11 @@ export default function App() {
               creativeProps={creativeProps}
               activeGaussian={activeGaussian ?? defaultGaussianLayer(bundle)}
               remotePlayers={remotePlayers}
+              ghostRecording={ghostRecording}
+              ghostEnabled={ghostEnabled}
+              ghostActive={mode === "playing"}
+              runId={runId}
+              onGhostDelta={setGhostDelta}
               onSnapshot={setPlayer}
               onSplatReady={markSplatReady}
               onSplatError={handleSplatError}
@@ -2207,6 +2289,15 @@ export default function App() {
             deaths={combatDeaths}
             status={combatStatus}
             onRespawn={() => respawnCombat()}
+          />
+          <GhostReplayHUD
+            recording={ghostRecording}
+            enabled={ghostEnabled}
+            visible={mode === "playing" || mode === "paused"}
+            racing={mode === "playing" && collectedIds.size < collectibles.length}
+            delta={ghostDelta}
+            onToggle={toggleGhost}
+            onClear={clearGhostRun}
           />
           <RadarMap
             bundle={bundle}
