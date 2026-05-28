@@ -34,6 +34,9 @@ It's part flight sim, part world explorer, part little creative sandbox. Buckle 
   home screen and it behaves like a native app.
 - **🎧 Curated sound** — engine loops, boosts, collect/collision cues (Kenney CC0 packs), with OGG +
   MP3 fallbacks so Safari doesn't sulk.
+- **📸 Photo mode** — press **P** (or tap the shutter) to snap a clean, HUD‑free postcard of the
+  splat world, telemetry stamped in the corner. Shots collect in an in‑session filmstrip you can
+  re‑download or discard.
 
 ![Start overlay — point‑cloud preview with the world streaming in](docs/media/start.png)
 

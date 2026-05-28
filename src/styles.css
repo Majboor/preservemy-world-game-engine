@@ -5628,4 +5628,195 @@ button {
   text-shadow: 0 0 6px rgba(56, 240, 255, 0.85);
   pointer-events: none;
   white-space: nowrap;
+/* ── Photo Mode (snapshot camera) ───────────────────────────────────────── */
+.photo-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: #ffffff;
+  animation: photo-flash-fade 0.32s ease-out forwards;
+}
+
+@keyframes photo-flash-fade {
+  0% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+.photo-shutter {
+  position: fixed;
+  right: 16px;
+  bottom: 236px;
+  z-index: 31;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: #04120b;
+  cursor: pointer;
+  pointer-events: auto;
+  border: 1px solid rgba(76, 255, 118, 0.5);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.24), transparent 46%),
+    rgba(76, 255, 118, 0.92);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.photo-shutter:not(:disabled):hover {
+  transform: translateY(-1px);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.32), transparent 46%),
+    rgba(96, 255, 138, 1);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.46);
+}
+
+.photo-shutter:not(:disabled):active {
+  transform: scale(0.94);
+}
+
+.photo-shutter.is-busy,
+.photo-shutter:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.photo-filmstrip {
+  position: fixed;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 31;
+  width: 108px;
+  max-height: min(64vh, 520px);
+  display: flex;
+  flex-direction: column;
+  padding: 8px 8px 10px;
+  pointer-events: auto;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 38%),
+    rgba(0, 0, 0, 0.64);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  box-shadow: inset 0 -3px 0 rgba(255, 255, 255, 0.04);
+}
+
+.photo-filmstrip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.photo-count {
+  min-width: 16px;
+  padding: 1px 5px;
+  text-align: center;
+  color: #04120b;
+  font-weight: 700;
+  background: rgba(97, 207, 255, 0.9);
+}
+
+.photo-strip-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+}
+
+.photo-thumb {
+  position: relative;
+  flex: 0 0 auto;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #000;
+}
+
+.photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-thumb-actions {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  opacity: 0;
+  background: rgba(4, 12, 9, 0.55);
+  transition: opacity 0.14s ease;
+}
+
+.photo-thumb:hover .photo-thumb-actions,
+.photo-thumb:focus-within .photo-thumb-actions {
+  opacity: 1;
+}
+
+.photo-thumb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font-size: 15px;
+  line-height: 1;
+  color: #04120b;
+  cursor: pointer;
+  border: 0;
+  background: rgba(76, 255, 118, 0.92);
+}
+
+.photo-thumb-btn:hover {
+  background: rgba(96, 255, 138, 1);
+}
+
+.photo-thumb-btn.is-remove {
+  color: #fff;
+  background: rgba(255, 96, 96, 0.9);
+}
+
+.photo-thumb-btn.is-remove:hover {
+  background: rgba(255, 118, 118, 1);
+}
+
+/* keep the shutter clear of on-screen touch controls on small screens */
+@media (max-width: 760px), (orientation: portrait) {
+  .photo-shutter {
+    right: 8px;
+    bottom: 298px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .photo-filmstrip {
+    width: 84px;
+    max-height: 52vh;
+  }
+}
+
+/* hide photo UI while a full-screen panel/menu is up, matching the HUD */
+.app-shell:has(.game-menu-overlay) .photo-shutter,
+.app-shell:has(.game-menu-overlay) .photo-filmstrip,
+.app-shell:has(.config-overlay) .photo-shutter,
+.app-shell:has(.config-overlay) .photo-filmstrip,
+.app-shell:has(.builder-overlay) .photo-shutter,
+.app-shell:has(.builder-overlay) .photo-filmstrip,
+.app-shell:has(.alignment-screen) .photo-shutter,
+.app-shell:has(.alignment-screen) .photo-filmstrip {
+  display: none;
 }

@@ -16,6 +16,7 @@ import { GhostReplayHUD } from "./components/GhostReplayHUD";
 import { GuidedIntro } from "./components/GuidedIntro";
 import { LandscapeGuard } from "./components/LandscapeGuard";
 import { MapMarkers } from "./components/MapMarkers";
+import { PhotoMode } from "./components/PhotoMode";
 import { RadarMap } from "./components/RadarMap";
 import { RemotePlayers } from "./components/RemotePlayers";
 import { RunSummary, type RunResult } from "./components/RunSummary";
@@ -2173,7 +2174,7 @@ export default function App() {
         <Canvas
           camera={{ position: [0, 0.2, 1.1], fov: 70, near: 0.01, far: 10000 }}
           dpr={[1, 2]}
-          gl={{ antialias: false, powerPreference: "high-performance" }}
+          gl={{ antialias: false, powerPreference: "high-performance", preserveDrawingBuffer: true }}
         >
           {bundle && (
             <SceneContent
@@ -2317,6 +2318,12 @@ export default function App() {
             onGoToMarker={goToMarker}
             onRenameMarker={renameMarker}
             onDeleteMarker={deleteMarker}
+          />
+          <PhotoMode
+            active={ready && alignmentDone && !alignmentPanelVisible && !introOpen && !runResult}
+            player={player}
+            worldLabel={bundle.activeFloor?.label}
+            onFlash={flash}
           />
           <GameMenuOverlay
             visible={(mode === "paused" || (mode === "home" && ready && alignmentDone && !introOpen)) && !alignmentPanelVisible && !configOpen && !builderOpen && !mapExpanded && !runResult}
