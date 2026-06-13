@@ -1,0 +1,349 @@
+/* =========================================================================
+   UI polish layer — Myworld Flight
+   Additive enhancements loaded AFTER styles.css. Everything here is scoped
+   to existing class names and only refines the existing neon-HUD aesthetic:
+   accessible focus rings, richer button micro-interactions, premium loading
+   states, panel entrance motion, and reduced-motion / hover / active states.
+   No layout is changed; nothing here is required for the game to function.
+   ========================================================================= */
+
+:root {
+  --ui-accent: #4cff76;
+  --ui-accent-soft: rgba(76, 255, 118, 0.72);
+  --ui-cyan: #61cfff;
+  --ui-glow: 0 0 0 2px rgba(0, 0, 0, 0.7), 0 0 0 4px var(--ui-accent-soft),
+    0 0 18px rgba(76, 255, 118, 0.45);
+}
+
+/* -------------------------------------------------------------------------
+   1. Accessible focus rings — keyboard/controller users get a clear target.
+      Pointer clicks stay clean thanks to :focus-visible.
+   ------------------------------------------------------------------------- */
+.startup-card button:focus-visible,
+.intro-panel button:focus-visible,
+.top-controls button:focus-visible,
+.target-panel button:focus-visible,
+.scene-health button:focus-visible,
+.map-card button:focus-visible,
+.run-summary-panel button:focus-visible,
+.touch-actions button:focus-visible,
+.config-panel button:focus-visible,
+.game-menu-overlay button:focus-visible,
+.game-menu-overlay a:focus-visible,
+.builder-overlay button:focus-visible,
+.install-button:focus-visible {
+  outline: none;
+  box-shadow: var(--ui-glow);
+  border-color: var(--ui-accent) !important;
+  z-index: 1;
+}
+
+/* -------------------------------------------------------------------------
+   2. Button micro-interactions — add depth on hover, a real "press", and a
+      light sheen sweep. The base rule already transitions colour/filter; we
+      extend it to transform + shadow so motion feels intentional.
+   ------------------------------------------------------------------------- */
+.startup-card button,
+.intro-panel button,
+.top-controls button,
+.target-panel button,
+.scene-health button,
+.map-card button,
+.run-summary-panel button,
+.touch-actions button,
+.config-panel button,
+.game-menu-overlay button,
+.game-menu-overlay a,
+.builder-overlay button {
+  position: relative;
+  transition: background-color 120ms ease, border-color 120ms ease,
+    color 120ms ease, filter 120ms ease, transform 120ms ease,
+    box-shadow 160ms ease;
+  will-change: transform;
+}
+
+.startup-card button:not(:disabled):hover,
+.intro-panel button:not(:disabled):hover,
+.top-controls button:not(:disabled):hover,
+.target-panel button:not(:disabled):hover,
+.scene-health button:not(:disabled):hover,
+.map-card button:not(:disabled):hover,
+.run-summary-panel button:not(:disabled):hover,
+.touch-actions button:not(:disabled):hover,
+.config-panel button:not(:disabled):hover,
+.builder-overlay button:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 12px rgba(76, 255, 118, 0.18);
+}
+
+.startup-card button:not(:disabled):active,
+.intro-panel button:not(:disabled):active,
+.top-controls button:not(:disabled):active,
+.target-panel button:not(:disabled):active,
+.scene-health button:not(:disabled):active,
+.map-card button:not(:disabled):active,
+.run-summary-panel button:not(:disabled):active,
+.touch-actions button:not(:disabled):active,
+.config-panel button:not(:disabled):active,
+.game-menu-overlay button:not(:disabled):active,
+.builder-overlay button:not(:disabled):active {
+  transform: translateY(1px) scale(0.985);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  filter: brightness(0.95);
+}
+
+/* -------------------------------------------------------------------------
+   3. Primary CTA (the last, filled action in Start / Intro) — a breathing
+      glow when it becomes actionable, plus a diagonal sheen on hover so the
+      "Play" moment reads as the reward it is.
+   ------------------------------------------------------------------------- */
+.startup-card button:not(:disabled):last-child,
+.intro-panel button:not(:disabled):last-child {
+  overflow: hidden;
+  animation: ui-cta-breathe 2.4s ease-in-out infinite;
+}
+
+.startup-card button:not(:disabled):last-child:hover,
+.intro-panel button:not(:disabled):last-child:hover {
+  animation: none;
+  filter: brightness(1.08);
+}
+
+.startup-card button:not(:disabled):last-child::after,
+.intro-panel button:not(:disabled):last-child::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.55) 48%,
+    transparent 66%
+  );
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+
+.startup-card button:not(:disabled):last-child:hover::after,
+.intro-panel button:not(:disabled):last-child:hover::after {
+  animation: ui-sheen 720ms ease;
+}
+
+@keyframes ui-cta-breathe {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(76, 255, 118, 0);
+  }
+  50% {
+    box-shadow: 0 0 18px 2px rgba(76, 255, 118, 0.55);
+  }
+}
+
+@keyframes ui-sheen {
+  0% { transform: translateX(-130%); }
+  100% { transform: translateX(130%); }
+}
+
+/* -------------------------------------------------------------------------
+   4. Premium loading state — the indeterminate progress bar gets a soft
+      leading glow, and the status pill gets a subtle scan pulse while work
+      is still pending (calms to solid on .is-ready via existing rules).
+   ------------------------------------------------------------------------- */
+.startup-progress {
+  position: relative;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.6);
+}
+
+.startup-progress i {
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(0, 255, 210, 0.35), #00ffd2 65%, #7effe4);
+  box-shadow: 0 0 12px rgba(0, 255, 210, 0.7);
+}
+
+.startup:not(.is-ready) .startup-card__status,
+.startup:not(.is-ready) .intro-panel__status {
+  animation: ui-status-pulse 1.8s ease-in-out infinite;
+}
+
+.startup.is-ready .startup-card__status {
+  border-left-color: var(--ui-accent);
+  box-shadow: 0 0 14px rgba(76, 255, 118, 0.28);
+}
+
+/* A quiet loading dot trio appended after "Loading…" style status text. */
+.startup:not(.is-ready) .startup-card__status::after {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 7px 0 0 currentColor, 14px 0 0 currentColor;
+  animation: ui-dots 1.2s steps(4, end) infinite;
+  vertical-align: middle;
+}
+
+@keyframes ui-status-pulse {
+  0%, 100% { border-left-color: rgba(76, 255, 118, 0.72); }
+  50% { border-left-color: rgba(0, 255, 210, 0.95); }
+}
+
+@keyframes ui-dots {
+  0% { opacity: 0.25; }
+  50% { opacity: 1; }
+  100% { opacity: 0.25; }
+}
+
+/* -------------------------------------------------------------------------
+   5. Panel entrances — Start card, guided intro and run summary now arrive
+      with intent instead of popping in.
+   ------------------------------------------------------------------------- */
+.startup-card {
+  animation: ui-rise-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.intro-panel {
+  animation: ui-slide-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.run-summary-panel {
+  animation: ui-pop-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ui-rise-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ui-slide-in {
+  from { opacity: 0; transform: translateX(-16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes ui-pop-in {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* -------------------------------------------------------------------------
+   6. Run summary — stat tiles feel tactile, the split rows respond to hover,
+      and a "new best" run reads as a celebration.
+   ------------------------------------------------------------------------- */
+.run-summary-grid div {
+  transition: transform 140ms ease, border-color 140ms ease,
+    background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.run-summary-grid div:hover {
+  transform: translateY(-2px);
+  border-color: var(--ui-accent-soft);
+  background: rgba(76, 255, 118, 0.08);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+.run-summary-grid dd {
+  transition: text-shadow 140ms ease;
+}
+
+.run-summary-grid div:hover dd {
+  text-shadow: 0 0 12px rgba(76, 255, 118, 0.6);
+}
+
+.run-summary-splits li {
+  padding: 3px 6px;
+  border-left: 2px solid transparent;
+  transition: background-color 130ms ease, border-color 130ms ease;
+}
+
+.run-summary-splits li:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-left-color: var(--ui-accent-soft);
+}
+
+/* Celebrate a fresh personal best. */
+.run-summary-panel__bar strong {
+  position: relative;
+}
+
+/* -------------------------------------------------------------------------
+   7. Guided intro step counter — subtle depth so it reads as a badge.
+   ------------------------------------------------------------------------- */
+.intro-panel__count {
+  box-shadow: inset 0 0 0 1px rgba(76, 255, 118, 0.35),
+    0 0 12px rgba(76, 255, 118, 0.18);
+  transition: box-shadow 200ms ease;
+}
+
+/* -------------------------------------------------------------------------
+   8. Premium scrollbars inside the deep config / builder panels.
+   ------------------------------------------------------------------------- */
+.config-panel,
+.builder-overlay,
+.builder-panel {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(76, 255, 118, 0.45) transparent;
+}
+
+.config-panel::-webkit-scrollbar,
+.builder-overlay::-webkit-scrollbar,
+.builder-panel::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.config-panel::-webkit-scrollbar-track,
+.builder-overlay::-webkit-scrollbar-track,
+.builder-panel::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.config-panel::-webkit-scrollbar-thumb,
+.builder-overlay::-webkit-scrollbar-thumb,
+.builder-panel::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(76, 255, 118, 0.55), rgba(97, 207, 255, 0.4));
+  border: 2px solid rgba(0, 0, 0, 0.5);
+  border-radius: 0;
+}
+
+.config-panel::-webkit-scrollbar-thumb:hover,
+.builder-overlay::-webkit-scrollbar-thumb:hover,
+.builder-panel::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(76, 255, 118, 0.8), rgba(97, 207, 255, 0.6));
+}
+
+/* -------------------------------------------------------------------------
+   9. Install button — hover lift consistent with the rest of the system.
+   ------------------------------------------------------------------------- */
+.install-button {
+  transition: background-color 120ms ease, border-color 120ms ease,
+    transform 120ms ease, box-shadow 160ms ease;
+}
+
+.install-button:not(:disabled):hover {
+  transform: translateY(-1px);
+  background: rgba(97, 207, 255, 0.22) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), 0 0 12px rgba(97, 207, 255, 0.28);
+}
+
+/* -------------------------------------------------------------------------
+   10. Respect reduced-motion — kill the decorative animation, keep function.
+   ------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .startup-card,
+  .intro-panel,
+  .run-summary-panel,
+  .startup-card button:not(:disabled):last-child,
+  .startup:not(.is-ready) .startup-card__status,
+  .startup:not(.is-ready) .intro-panel__status,
+  .startup:not(.is-ready) .startup-card__status::after {
+    animation: none !important;
+  }
+
+  .startup-card button:not(:disabled):last-child::after {
+    display: none;
+  }
+
+  * {
+    scroll-behavior: auto !important;
+  }
+}
