@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
 import { AlignmentGuide } from "./components/AlignmentGuide";
@@ -20,9 +20,18 @@ import { PhotoMode } from "./components/PhotoMode";
 import { RadarMap } from "./components/RadarMap";
 import { RemotePlayers } from "./components/RemotePlayers";
 import { RunSummary, type RunResult } from "./components/RunSummary";
-import { SceneAlignmentPanel } from "./components/SceneAlignmentPanel";
-import { SceneBuilderPanel } from "./components/SceneBuilderPanel";
-import { SceneConfigPanel } from "./components/SceneConfigPanel";
+// Heavy editor / admin panels are code-split so the ~5k-line scene builder and
+// its siblings never ship in the initial bundle players download to start
+// flying — their chunks are fetched lazily the first time a panel is opened.
+const SceneAlignmentPanel = lazy(() =>
+  import("./components/SceneAlignmentPanel").then((m) => ({ default: m.SceneAlignmentPanel })),
+);
+const SceneBuilderPanel = lazy(() =>
+  import("./components/SceneBuilderPanel").then((m) => ({ default: m.SceneBuilderPanel })),
+);
+const SceneConfigPanel = lazy(() =>
+  import("./components/SceneConfigPanel").then((m) => ({ default: m.SceneConfigPanel })),
+);
 import { StartOverlay } from "./components/StartOverlay";
 import { StoryHUD } from "./components/StoryHUD";
 import { TargetGuide } from "./components/TargetGuide";
@@ -2169,7 +2178,11 @@ export default function App() {
   }, [flash]);
 
   return (
-    <div className={`app-shell ${qaScreenshotMode ? "is-qa-screenshot" : ""}`}>
+    <div
+      className={`app-shell ${qaScreenshotMode ? "is-qa-screenshot" : ""}`}
+      role="application"
+      aria-label="Myworld Flight — 3D flight game"
+    >
       {webglAvailable ? (
         <Canvas
           camera={{ position: [0, 0.2, 1.1], fov: 70, near: 0.01, far: 10000 }}
@@ -2397,7 +2410,8 @@ export default function App() {
         onPlay={takeControl}
         onWatchRoute={watchRoute}
       />
-      {bundle && (
+      {bundle && alignmentPanelVisible && (
+        <Suspense fallback={null}>
         <SceneAlignmentPanel
           visible={alignmentPanelVisible}
           bundle={bundle}
@@ -2410,8 +2424,10 @@ export default function App() {
           onConfirm={completeAlignment}
           onCopyAdminConfig={copyAdminAlignment}
         />
+        </Suspense>
       )}
-      {bundle && (
+      {bundle && configOpen && (
+        <Suspense fallback={null}>
         <SceneConfigPanel
           visible={configOpen}
           bundle={bundle}
@@ -2473,8 +2489,10 @@ export default function App() {
             returnHome();
           }}
         />
+        </Suspense>
       )}
-      {bundle && (
+      {bundle && builderOpen && (
+        <Suspense fallback={null}>
         <SceneBuilderPanel
           visible={builderOpen}
           bundle={bundle}
@@ -2508,6 +2526,7 @@ export default function App() {
           localDraftStatus={localDraftStatus}
           onClose={() => setBuilderOpen(false)}
         />
+        </Suspense>
       )}
       <RunSummary
         result={runResult}

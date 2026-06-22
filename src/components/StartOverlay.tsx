@@ -46,12 +46,18 @@ export function StartOverlay({
     : error || (ready ? "Scene ready" : `Loading ${pending || "assets"}...`);
 
   return (
-    <div className={`startup ${ready ? "is-ready" : ""} ${error ? "is-error" : ""}`}>
+    <div
+      className={`startup ${ready ? "is-ready" : ""} ${error ? "is-error" : ""}`}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="startup-title"
+      aria-busy={!ready && !error}
+    >
       <LoaderPreview url={previewUrl} />
       <div className="startup-card ui-panel">
-        <strong>Experimental 3D reconstruction demo</strong>
+        <strong id="startup-title">Experimental 3D reconstruction demo</strong>
         <p>Explore the Gaussian scene while the game keeps you inside the safe playable layer.</p>
-        <div className="startup-card__status">
+        <div className="startup-card__status" role="status" aria-live="polite">
           {status}
         </div>
         <div className="startup-progress" aria-hidden="true"><i /></div>

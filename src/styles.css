@@ -5820,3 +5820,35 @@ button {
 .app-shell:has(.alignment-screen) .photo-filmstrip {
   display: none;
 }
+/* ------------------------------------------------------------------ */
+/* Accessibility: keyboard focus visibility + reduced-motion support   */
+/* ------------------------------------------------------------------ */
+
+/* A clearly visible focus ring for keyboard users on every interactive
+   control. Pointer/touch interactions don't trigger :focus-visible, so this
+   never shows for mouse/touch players — only when tabbing with a keyboard. */
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #6ff5d6;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Honour the OS "reduce motion" setting: collapse the ambient looping
+     UI animations (scan lines, drifting grids, pulsing buttons, progress
+     shimmer) and neutralise transitions so the interface stops moving. */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
