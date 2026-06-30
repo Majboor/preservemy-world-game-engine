@@ -5851,4 +5851,180 @@ textarea:focus-visible,
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+/* ============================================================
+   Start hero — Variant B (?variant=b)
+   Centered marketing-style landing: bold pitch + single dominant CTA.
+   Reuses the neon-HUD tokens from variant A; additive, no overrides.
+   ============================================================ */
+.startup--b {
+  align-items: center;
+}
+
+.startup-b {
+  position: relative;
+  z-index: 3;
+  width: min(560px, calc(100vw - 32px));
+  padding: 26px 26px 24px;
+  border: 2px solid rgba(76, 255, 118, 0.32);
+  border-top-width: 6px;
+  background:
+    linear-gradient(180deg, rgba(76, 255, 118, 0.12), transparent 30%),
+    rgba(0, 0, 0, 0.84);
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+  text-align: center;
+}
+
+.startup-b__eyebrow {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 3px 10px;
+  border: 1px solid rgba(97, 207, 255, 0.5);
+  color: #7fdcff;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+}
+
+.startup-b__headline {
+  margin: 0 0 12px;
+  color: #fff;
+  font-size: clamp(26px, 6vw, 40px);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  text-shadow: 3px 3px 0 #000;
+}
+
+.startup-b__headline span {
+  display: block;
+  margin-top: 4px;
+  color: #4cff76;
+  font-size: 0.62em;
+  text-shadow: 0 0 18px rgba(76, 255, 118, 0.55), 2px 2px 0 #000;
+}
+
+.startup-b__lede {
+  max-width: 42ch;
+  margin: 0 auto 16px;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.startup-b__features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  justify-content: center;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.startup-b__features li {
+  padding: 4px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.42);
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 11px;
+  font-weight: 800;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+}
+
+.startup-b__status {
+  margin: 0 auto 10px;
+  max-width: 40ch;
+  padding: 7px 10px;
+  border: 1px solid rgba(76, 255, 118, 0.28);
+  background: rgba(0, 0, 0, 0.4);
+  color: #69f5d7;
+  font-size: 11px;
+  font-weight: 900;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+}
+
+.startup-b__status[data-state="ready"] { color: #7dff9a; border-color: rgba(76, 255, 118, 0.5); }
+.startup-b__status[data-state="error"] { color: #ff9d7f; border-color: rgba(255, 127, 67, 0.5); }
+
+.startup-b__progress {
+  max-width: 40ch;
+  margin: 0 auto 18px;
+}
+
+.startup-b__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+/* Dominant primary CTA — larger and always green, unlike variant A where the
+   green treatment is applied to whichever button happens to be last. */
+.startup-b .startup-b__primary {
+  min-height: 46px;
+  padding: 0 30px;
+  border: none;
+  background: #4cff76;
+  color: #001407;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  box-shadow: 0 0 24px rgba(76, 255, 118, 0.35);
+}
+
+.startup-b .startup-b__primary:not(:disabled):hover {
+  filter: brightness(1.08);
+  background: #66ff8c;
+}
+
+.startup-b__cta button:not(.startup-b__primary) {
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(0, 0, 0, 0.54);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+}
+
+.startup-b__cta button:not(.startup-b__primary):not(:disabled):hover {
+  border-color: rgba(76, 255, 118, 0.72);
+  background: rgba(76, 255, 118, 0.16);
+}
+
+.startup-b__cta button:disabled { cursor: default; opacity: 0.45; }
+
+.startup-b__utility {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.startup-b__utility button {
+  min-height: 30px;
+  padding: 5px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+}
+
+.startup-b__utility button:not(:disabled):hover {
+  border-color: rgba(97, 207, 255, 0.6);
+  color: #fff;
+}
+
+.startup-b__utility button:disabled { cursor: default; opacity: 0.4; }
+
+.startup-b .ios-note {
+  display: block;
+  margin-top: 12px;
 }

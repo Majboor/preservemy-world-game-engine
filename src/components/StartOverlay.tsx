@@ -1,23 +1,9 @@
 import { LoaderPreview } from "./LoaderPreview";
+import { StartOverlayVariantB } from "./StartOverlayVariantB";
+import { readVariant } from "../lib/variant";
 import type { LoadFlags } from "../types";
 
-export function StartOverlay({
-  previewUrl,
-  visible,
-  ready,
-  sceneFallback,
-  canConfigure,
-  loadFlags,
-  error,
-  canInstall,
-  isIOS,
-  onInstall,
-  onAlign,
-  onConfig,
-  onRetryScene,
-  onPlay,
-  onWatchRoute,
-}: {
+export function StartOverlay(props: {
   previewUrl: string;
   visible: boolean;
   ready: boolean;
@@ -34,6 +20,27 @@ export function StartOverlay({
   onPlay: () => void;
   onWatchRoute: () => void;
 }) {
+  // A/B toggle: `?variant=b` renders the alternate centered hero.
+  if (readVariant() === "b") return <StartOverlayVariantB {...props} />;
+
+  const {
+    previewUrl,
+    visible,
+    ready,
+    sceneFallback,
+    canConfigure,
+    loadFlags,
+    error,
+    canInstall,
+    isIOS,
+    onInstall,
+    onAlign,
+    onConfig,
+    onRetryScene,
+    onPlay,
+    onWatchRoute,
+  } = props;
+
   if (!visible) return null;
   const pending = [
     !loadFlags.manifest && "manifest",
