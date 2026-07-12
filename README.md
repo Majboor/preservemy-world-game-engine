@@ -1,8 +1,24 @@
 # ✈️ Myworld Flight — a browser flight game over real 3D reconstructions
 
+<p align="center">
+  <a href="https://game.preservemy.world/"><img alt="Play the live demo" src="https://img.shields.io/badge/▶_Play-game.preservemy.world-0b7?style=for-the-badge"></a>
+</p>
+
+<p align="center">
+  <img alt="React 18" src="https://img.shields.io/badge/React-18-61dafb?logo=react&logoColor=white">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.7-3178c6?logo=typescript&logoColor=white">
+  <img alt="Vite 5" src="https://img.shields.io/badge/Vite-5-646cff?logo=vite&logoColor=white">
+  <img alt="three.js" src="https://img.shields.io/badge/three.js-0.170-000000?logo=threedotjs&logoColor=white">
+  <img alt="Gaussian splats via spark" src="https://img.shields.io/badge/Gaussian_splats-spark-ff5c8a">
+  <img alt="PWA" src="https://img.shields.io/badge/PWA-installable-5a0fc8?logo=pwa&logoColor=white">
+  <img alt="Node 18+" src="https://img.shields.io/badge/Node-18%2B-339933?logo=nodedotjs&logoColor=white">
+</p>
+
 > Grab the throttle and go flying through **photoreal Gaussian‑splat worlds** — reconstructed
 > from real places — right in your browser. No install, no launcher, no 40 GB download.
 > Just a jet, a point cloud, and the whole sky.
+
+**▶ Play it now: [game.preservemy.world](https://game.preservemy.world/)** — or run it locally in ~2 minutes (below).
 
 ![In‑flight over a Gaussian‑splat world](docs/media/ingame.png)
 
@@ -72,6 +88,19 @@ npm run preview    # serve the built dist/ locally to sanity-check it
 The build splits the heavy 3D runtime (three.js, react, spark) into a single long‑lived `vendor`
 chunk, so shipping a game tweak doesn't force everyone to re‑download megabytes of library code.
 
+### 📜 npm scripts at a glance
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Vite dev server with HMR on `0.0.0.0:5173` |
+| `npm run build` | Type-check (`tsc --noEmit`) then bundle to `dist/` |
+| `npm run preview` | Serve the built `dist/` on `0.0.0.0:4173` to sanity-check |
+| `npm run room-server` | Start the Python multiplayer room broker (`share-server.py`) |
+
+The production bundle is fully static — `dist/` drops onto any static host (Cloudflare Pages,
+Netlify, GitHub Pages, an S3 bucket). It ships a `manifest.webmanifest`, service worker, `robots.txt`,
+and `sitemap.xml`, so it installs as a PWA and is crawlable out of the box.
+
 ---
 
 ## 👥 Optional: run the multiplayer room server
@@ -137,8 +166,9 @@ share-server.py            # the multiplayer room broker (aiohttp)
 
 ## 🌐 Live demo
 
-**Deploying soon** — a hosted build is on the way. In the meantime, `npm run dev` gets you flying
-locally in under two minutes.
+**▶ Play it now at [game.preservemy.world](https://game.preservemy.world/)** — a hosted build runs
+right in your browser, no install. Prefer to hack on it? `npm run dev` gets you flying locally in
+under two minutes.
 
 ---
 

@@ -1,7 +1,11 @@
 {
-  "name": "Myworld",
+  "id": "/",
+  "name": "Myworld Flight",
   "short_name": "Myworld",
-  "description": "Explore a reconstructed place as a mobile flight demo.",
+  "description": "Fly through photoreal Gaussian-splat worlds right in your browser — a WebGL flight game over real 3D reconstructions, with a scene builder and multiplayer rooms.",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["games", "entertainment"],
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",
@@ -13,7 +17,35 @@
       "src": "./app-icon.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./screenshot-start.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Start overlay with the Gaussian world streaming in"
+    },
+    {
+      "src": "./screenshot-flight.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "In flight over a photoreal Gaussian-splat reconstruction"
     }
   ]
 }

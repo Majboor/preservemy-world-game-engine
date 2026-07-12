@@ -7,16 +7,79 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Myworld" />
-    <meta name="description" content="Myworld Flight — an in-browser flight game that lets you soar through real Gaussian-splat 3D reconstructions, with a live scene builder and multiplayer rooms." />
+
+    <!-- Primary SEO -->
+    <title>Myworld Flight — fly through photoreal Gaussian-splat worlds in your browser</title>
+    <meta name="description" content="Myworld Flight is a browser WebGL flight game that lets you soar through real Gaussian-splat 3D reconstructions — no install. Build scenes, chase rings, and race friends in multiplayer rooms." />
+    <meta name="keywords" content="Gaussian splat, flight game, WebGL, browser game, React Three Fiber, three.js, 3D reconstruction, photogrammetry, PWA, multiplayer, spark, splat rendering" />
+    <meta name="author" content="Waleed Ajmal" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="application-name" content="Myworld Flight" />
+    <link rel="canonical" href="https://game.preservemy.world/" />
+
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Myworld Flight" />
-    <meta property="og:description" content="Fly through photoreal Gaussian-splat worlds right in your browser. Build scenes, collect targets, race friends in shared rooms." />
-    <meta property="og:image" content="./app-icon.png" />
+    <meta property="og:site_name" content="Myworld Flight" />
+    <meta property="og:title" content="Myworld Flight — a browser flight game over real 3D reconstructions" />
+    <meta property="og:description" content="Fly through photoreal Gaussian-splat worlds right in your browser. Build scenes, collect targets, race friends in shared rooms. No install, no launcher." />
+    <meta property="og:url" content="https://game.preservemy.world/" />
+    <meta property="og:image" content="https://game.preservemy.world/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="675" />
+    <meta property="og:image:alt" content="A jet in flight over a photoreal Gaussian-splat reconstruction of a real place" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="twitter:title" content="Myworld Flight — fly through photoreal Gaussian-splat worlds" />
+    <meta name="twitter:description" content="A browser WebGL flight game over real 3D reconstructions. Build scenes, chase rings, race friends. No install." />
+    <meta name="twitter:image" content="https://game.preservemy.world/og-image.jpg" />
+    <meta name="twitter:image:alt" content="A jet in flight over a photoreal Gaussian-splat reconstruction of a real place" />
+
+    <!-- Icons & PWA -->
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="./app-icon.png" type="image/png" />
+    <link rel="icon" href="./pwa-icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./app-icon.png" />
-    <title>Myworld Flight</title>
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": "Myworld Flight",
+      "url": "https://game.preservemy.world/",
+      "description": "A browser WebGL flight game that flies you through real Gaussian-splat 3D reconstructions, with a live in-browser scene builder and multiplayer rooms.",
+      "image": "https://game.preservemy.world/og-image.jpg",
+      "author": {
+        "@type": "Person",
+        "name": "Waleed Ajmal",
+        "url": "https://github.com/waleedsworld"
+      },
+      "applicationCategory": "GameApplication",
+      "genre": ["Flight simulation", "Exploration"],
+      "operatingSystem": "Any (modern web browser with WebGL 2)",
+      "browserRequirements": "Requires WebGL 2 and JavaScript",
+      "gamePlatform": ["Web browser", "Progressive Web App"],
+      "playMode": ["SinglePlayer", "MultiPlayer"],
+      "inLanguage": "en",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Myworld Flight",
+      "url": "https://game.preservemy.world/",
+      "description": "Fly through photoreal Gaussian-splat worlds right in your browser."
+    }
+    </script>
   </head>
   <body>
     <div id="root"></div>

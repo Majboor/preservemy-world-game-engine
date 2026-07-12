@@ -1,0 +1,5 @@
+# Myworld Flight — https://game.preservemy.world/
+User-agent: *
+Allow: /
+
+Sitemap: https://game.preservemy.world/sitemap.xml
