@@ -1,7 +1,0 @@
-
-> myworld-flight-game@0.1.0 preview
-> vite preview --host 0.0.0.0 --port 6933 --strictPort
-
-  ➜  Local:   http://localhost:6933/
-  ➜  Network: http://192.168.18.45:6933/
-  ➜  Network: http://169.254.15.213:6933/
