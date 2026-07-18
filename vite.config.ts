@@ -29,5 +29,15 @@ export default defineConfig({
   build: {
     sourcemap: true,
     chunkSizeWarningLimit: 1800,
+    rollupOptions: {
+      output: {
+        // Keep the heavy third-party libraries (three.js, react, spark) in a
+        // single long-lived vendor chunk so editing the game doesn't bust the
+        // browser cache for the bulky 3D runtime on every deploy.
+        manualChunks(id) {
+          return id.includes("node_modules") ? "vendor" : undefined;
+        },
+      },
+    },
   },
 });
